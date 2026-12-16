@@ -6,10 +6,14 @@ use Illuminate\Support\ViewErrorBag;
 
 class FormBuilder
 {
+    private array $attrs = [];
 
-    private $_attrs = [];
+    public function attr(string $key): mixed
+    {
+        return $this->attrs[$key] ?? null;
+    }
 
-    public function set($key, $value)
+    public function set(string $key, $value): void
     {
         $formatter = 'format' . ucfirst($key);
         if (method_exists($this, $formatter)) {
@@ -137,23 +141,17 @@ class FormBuilder
         $attributes = $this->getInputAttributes();
         $attrs = $this->buildHtmlAttrs($attributes);
 
+        $input = '<input ' . $attrs . '>';
+
         if ($prepend || $append) {
-            $inputField = '<div class="input-group">';
-
-            if ($prepend)
-                $inputField .= '<div class="input-group-prepend"><span class="input-group-text">' . $prepend . '</span></div>';
-
-            $inputField .= '<input ' . $attrs . '>';
-
-            if ($append)
-                $inputField .= '<div class="input-group-append"><span class="input-group-text">' . $append . '</span></div>';
-
-            $inputField .= '</div>';
-        } else {
-            $inputField = '<input ' . $attrs . '>';
+            $input = '<div class="input-group">'
+                . ($prepend ? '<div class="input-group-prepend"><span class="input-group-text">' . $prepend . '</span></div>' : '')
+                . $input
+                . ($append ? '<div class="input-group-append"><span class="input-group-text">' . $append . '</span></div>' : '')
+                . '</div>';
         }
 
-        return $this->wrapperInput($inputField);
+        return $this->wrapperInput($input);
     }
 
     private function renderSelect(): string
@@ -164,20 +162,20 @@ class FormBuilder
         $optionsList = '';
 
         if ($nullValue) {
-            $options = ['' => $nullValue] + $options ;
+            $options = ['' => $nullValue] + $options;
         }
 
         foreach ($options as $value => $label) {
             $config = [];
             if (is_array($label)) {
-                $config = explode(' ', $label['config']);
-                $label = $label['label'];
+                $config = explode(' ', $label['config'] ?? '');
+                $label = $label['label'] ?? '';
             }
             $attrs = $this->buildHtmlAttrs([
-                'value'		=> $value,
-                'hidden'	=> in_array('hidden', $config),
-                'disabled'	=> in_array('disabled', $config),
-                'selected'	=> in_array(strval($value), $arrValues),
+                'value' => $value,
+                'hidden' => in_array('hidden', $config, true),
+                'disabled' => in_array('disabled', $config, true),
+                'selected' => in_array((string) $value, $arrValues),
             ], false);
             $optionsList .= '<option ' . $attrs . '>' . $label . '</option>';
         }
@@ -231,7 +229,7 @@ class FormBuilder
         return '<button ' . $attrs . '>' . $value . '</button>';
     }
 
-    private function getBtnAnchorClasses()
+    private function getBtnAnchorClasses(): string
     {
         extract($this->get('size', 'color', 'outline', 'block', 'type', 'value', 'formInline'));
         return $this->createAttrsList(
@@ -257,9 +255,9 @@ class FormBuilder
         $type = $isRadioOrCheckbox ? $render : $type;
 
         $class = 'form-check-input';
-        if($custom){
-	        $class = $this->customClass('input');
-        }elseif (!$isRadioOrCheckbox) {
+        if ($custom) {
+            $class = $this->customClass('input');
+        } elseif (!$isRadioOrCheckbox) {
             $class = 'form-control';
             switch ($type) {
                 case 'file':
@@ -273,10 +271,10 @@ class FormBuilder
             if ($size) {
                 $class .= ' form-control-' . $size;
             }
+        }
 
-            if ($extraClasses) {
-                $class .= ' ' . implode(' ', $extraClasses);
-            }
+        if ($extraClasses) {
+            $class .= ' ' . implode(' ', $extraClasses);
         }
 
         $id = $this->getId();
@@ -302,11 +300,11 @@ class FormBuilder
             return $attributes;
         }
 
-        if ($this->isRadioOrCheckbox()) {
+        if ($isRadioOrCheckbox) {
             if ($this->hasOldInput()) {
-                $isChecked = old($name) == $value;
+                $isChecked = $this->valuesMatch(old($name), $value);
             } else {
-                $isChecked = isset($formData[$name]) ? $formData[$name] == $value : $checked;
+                $isChecked = isset($formData[$name]) ? $this->valuesMatch($formData[$name], $value) : $checked;
             }
             $attributes['checked'] = $isChecked;
         }
@@ -324,15 +322,35 @@ class FormBuilder
         ]);
     }
 
-    private function renderLabel(): string
+    /**
+     * Whether a submitted or filled value selects a checkbox/radio with the
+     * given value. Checkboxes default to the value "true", so boolean-ish
+     * values (true, 1, "1", "on") match it and false, 0, "0" do not.
+     */
+    private function valuesMatch($current, $value): bool
+    {
+        if (!is_scalar($current) && $current !== null) {
+            return false;
+        }
+
+        if (is_bool($current) || in_array($value, ['true', 'on'], true)) {
+            return filter_var($current, FILTER_VALIDATE_BOOLEAN) === filter_var($value, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return (string) $current === (string) $value;
+    }
+
+    private function renderLabel(?string $text = null, ?string $class = null): string
     {
         extract($this->get('label', 'formInline', 'render', 'custom'));
 
-	    $class = '';
-        if($custom){
-        	$class = $this->customClass('label');
-        } elseif (in_array($render, ['checkbox', 'radio'])){
-        	$class = 'form-check-label';
+        if ($class === null) {
+            $class = '';
+            if ($custom) {
+                $class = $this->customClass('label');
+            } elseif (in_array($render, ['checkbox', 'radio'])) {
+                $class = 'form-check-label';
+            }
         }
 
         if ($formInline) {
@@ -344,7 +362,7 @@ class FormBuilder
             'for' => $id,
             'class' => $class
         ], false);
-        return '<label ' . $attrs . '>' . $this->getText($label) . '</label>';
+        return '<label ' . $attrs . '>' . $this->getText($text ?? $label) . '</label>';
     }
 
     private function getText($key)
@@ -356,7 +374,7 @@ class FormBuilder
         return $key;
     }
 
-    private function resetAttributes($resetAll = false)
+    private function resetAttributes(bool $resetAll = false): void
     {
         // Remove all attributes
         if ($resetAll) {
@@ -372,33 +390,33 @@ class FormBuilder
 
     private function wrapperInput(string $input): string
     {
-        extract($this->get('type', 'help', 'wrapperAttrs', 'formInline', 'name', 'custom'));
+        extract($this->get('type', 'help', 'wrapperAttrs', 'formInline', 'name', 'custom', 'placeholder'));
 
         if ($type === 'hidden') {
             return $input;
         }
 
         $id = $this->getId();
-        $label = $this->renderLabel();
         $helpText = $help ? '<small id="help-' . $id . '" class="form-text text-muted">' . $this->getText($help) . '</small>' : '';
         $error = $this->getInputErrorMarkup($name);
         $attrs = $wrapperAttrs ?? [];
         $attrs['class'] = $this->createAttrsList(
-            $custom ? $this->customClass('wrapper') : '',
-	        $attrs['class'] ?? null,
-	        $formInline ? 'input-group' : 'form-group'
+            $attrs['class'] ?? null,
+            $formInline ? 'input-group' : 'form-group'
         );
         $attributes = $this->buildHtmlAttrs($attrs, false);
 
-        if($custom && $type === 'file'){
-        	$placeholder = $label;
-        	$this->set('custom', false);
-        	$label = $this->renderLabel();
-	        $this->set('custom', true);
-	        return '<div class="form-group">' . $label . '<div ' . $attributes . '>' . $placeholder . $input . $helpText . $error . '</div></div>';
-        }else{
-	        return '<div ' . $attributes . '>' . $label . $input . $helpText . $error . '</div>';
+        // Bootstrap's custom file input: the field label sits above, and the
+        // custom-file-label inside the control shows the placeholder text.
+        if ($custom && $type === 'file') {
+            $label = $this->renderLabel(null, '');
+            $fileLabel = $this->renderLabel($placeholder ?? 'Choose file', $this->customClass('label'));
+            return '<div ' . $attributes . '>' . $label
+                . '<div class="' . $this->customClass('wrapper') . '">' . $input . $fileLabel . $error . '</div>'
+                . $helpText . '</div>';
         }
+
+        return '<div ' . $attributes . '>' . $this->renderLabel() . $input . $helpText . $error . '</div>';
     }
 
     private function wrapperRadioCheckbox(string $input): string
@@ -407,9 +425,9 @@ class FormBuilder
 
         $attrs = $wrapperAttrs ?? [];
         $attrs['class'] = $this->createAttrsList(
-	        $custom ? $this->customClass('wrapper') : 'form-check',
-	        [$inline, ($custom ? 'form-check-inline' : 'custom-control-inline')],
-	        $attrs['class'] ?? null
+            $custom ? $this->customClass('wrapper') : 'form-check',
+            [$inline && !$custom, 'form-check-inline'],
+            $attrs['class'] ?? null
         );
         $attributes = $this->buildHtmlAttrs($attrs, false);
         $label = $this->renderLabel();
@@ -432,7 +450,7 @@ class FormBuilder
         return '<div class="invalid-feedback">' . $this->errors()->first($name) . '</div>';
     }
 
-    private function getId()
+    private function getId(): string
     {
         extract($this->get('id', 'name', 'formIdPrefix', 'render', 'value'));
 
@@ -443,9 +461,9 @@ class FormBuilder
         return ($formIdPrefix ?? 'inp-') . $name . ($render === 'radio' ? '-' . $value : '');
     }
 
-    private function hasOldInput()
+    private function hasOldInput(): bool
     {
-        return count((array)old()) != 0;
+        return count((array) old()) !== 0;
     }
 
     private function getValue()
@@ -492,66 +510,45 @@ class FormBuilder
         ));
     }
 
-    private function customClass(string $element = 'input')
+    /**
+     * Bootstrap custom-forms class for one element ('input', 'wrapper' or
+     * 'label') of the current field
+     */
+    private function customClass(string $element = 'input'): string
     {
-    	extract($this->get('type', 'size', 'inline', 'render'));
+        extract($this->get('type', 'size', 'inline', 'render'));
 
-    	$type = $type ?? $render;
-    	$input = $element === 'input';
-	    $wrapper = $element === 'wrapper';
-    	$label = $element === 'label';
+        $type = $type ?? $render;
 
-	    if($input){
-	    	$class = 'custom-control-input';
-	    } elseif($wrapper){
-	    	$class = 'custom-control' . (isset($inline) && $inline ? ' custom-control-inline' : '');
-	    } else {
-	    	$class = 'custom-control-label';
-	    }
-
-	    switch($type){
-		    case 'checkbox':
-			    if($wrapper){
-				    $class .= ' custom-checkbox';
-			    }
-			    break;
-		    case 'radio':
-			    if($wrapper){
-				    $class .= ' custom-radio';
-			    }
-			    break;
-		    case 'switch':
-			    if($wrapper){
-				    $class .= ' custom-switch';
-			    }
-			    break;
-		    case 'select':
-			    if($input){
-				    $class = 'custom-select';
-				    $class = $size ? $class . '-' . $size : $class;
-			    } elseif($label || $wrapper){
-			    	$class = '';
-			    }
-			    break;
-		    case 'range':
-			    $class = $input ? 'custom-range' : '';
-			    break;
-		    case 'file':
-		    	if($wrapper) {
-		    		$class = 'custom-file';
-			    } elseif($input) {
-		    		$class = 'custom-file-input';
-			    } else{
-		    	    $class = 'custom-file-label';
-			    }
-			    break;
-		    default:
-		    	// do nothing
-	    }
-	    return $class;
+        switch ($type) {
+            case 'checkbox':
+            case 'radio':
+            case 'switch':
+                return match ($element) {
+                    'input' => 'custom-control-input',
+                    'wrapper' => $this->createAttrsList('custom-control', 'custom-' . $type, [$inline, 'custom-control-inline']),
+                    default => 'custom-control-label',
+                };
+            case 'select':
+                return $element === 'input' ? $this->createAttrsList('custom-select', [$size, 'custom-select-' . $size]) : '';
+            case 'range':
+                return $element === 'input' ? 'custom-range' : '';
+            case 'file':
+                return match ($element) {
+                    'input' => 'custom-file-input',
+                    'wrapper' => 'custom-file',
+                    default => 'custom-file-label',
+                };
+            default:
+                // Bootstrap 4 has no custom variant of text-like inputs
+                return match ($element) {
+                    'input' => $this->createAttrsList('form-control', [$size, 'form-control-' . $size]),
+                    default => '',
+                };
+        }
     }
 
-    private function createAttrsList(...$items)
+    private function createAttrsList(...$items): string
     {
         $attrs = [];
         foreach ($items as $item) {

@@ -2,13 +2,15 @@
 
 namespace NetoJose\Bootstrap4Forms;
 
-use \Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Facade;
 
-class Bootstrap4FormsFacade extends Facade {
-
-    protected static function getFacadeAccessor()
+/**
+ * @mixin FormService
+ */
+class Bootstrap4FormsFacade extends Facade
+{
+    protected static function getFacadeAccessor(): string
     {
         return 'bootstrap4-form';
     }
-
 }

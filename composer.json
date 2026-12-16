@@ -1,7 +1,7 @@
 {
     "name": "netscorx/laravel-bootstrap-4-forms",
-    "type": "package",
-    "description": "Bootstrap 4 form builder for Laravel 5",
+    "type": "library",
+    "description": "Bootstrap 4 form builder for Laravel",
     "keywords": [
         "laravel",
         "bootstrap",
@@ -16,11 +16,16 @@
         {
             "name": "José Sousa",
             "email": "sputinykster@gmail.com"
+        },
+        {
+            "name": "David Okosun",
+            "email": "netscorx@gmail.com"
         }
     ],
-    "version": "3.0.5",
-    "minimum-stability": "dev",
-    "require": {},
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^12.0 || ^13.0"
+    },
     "autoload": {
         "psr-4": {
             "NetoJose\\Bootstrap4Forms\\": "src/"

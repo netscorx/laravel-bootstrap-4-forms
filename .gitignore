@@ -1,4 +1,4 @@
 .DS_Store
-roadmap.md
-
+/vendor
+composer.lock
 /.idea

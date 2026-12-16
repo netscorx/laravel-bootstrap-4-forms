@@ -9,9 +9,10 @@ namespace NetoJose\Bootstrap4Forms;
  */
 class FormService
 {
+    private FormBuilder $_builder;
 
     /**
-     * Create a new FormSevice instance
+     * Create a new FormService instance
      */
     public function __construct()
     {
@@ -23,7 +24,7 @@ class FormService
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->_builder->render();
     }
@@ -34,7 +35,7 @@ class FormService
      * @param string $value
      * @return FormService
      */
-    public function errorBag(string $value = null): FormService
+    public function errorBag(?string $value = null): FormService
     {
         return $this->_set('formErrorBag', $value);
     }
@@ -65,7 +66,7 @@ class FormService
      * @param string $title
      * @return FormService
      */
-    public function errors(string $title = null): FormService
+    public function errors(?string $title = null): FormService
     {
         return $this->_set('render', 'errors')->_set('errorsHeader', $title);
     }
@@ -203,7 +204,7 @@ class FormService
      * @param string $url
      * @return FormService
      */
-    public function url(string $url = null): FormService
+    public function url(?string $url = null): FormService
     {
         return $this->_set('url', url($url ?? ''));
     }
@@ -226,7 +227,7 @@ class FormService
      * @param string $legend
      * @return FormService
      */
-    public function fieldsetOpen(string $legend = null): FormService
+    public function fieldsetOpen(?string $legend = null): FormService
     {
         return $this->render('fieldsetOpen')->_set('legend', $legend);
     }
@@ -259,9 +260,9 @@ class FormService
      * @param string $label
      * @return FormService
      */
-    public function file(string $name = null, string $label = null): FormService
+    public function file(?string $name = null, ?string $label = null): FormService
     {
-        return $this->render('input')->type('file')->name($name)->label($label)->custom()->placeholder('Choose file');
+        return $this->render('input')->type('file')->name($name)->label($label);
     }
 
     /**
@@ -272,7 +273,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function text(string $name = null, $label = null, string $default = null): FormService
+    public function text(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('text')->name($name)->label($label)->value($default);
     }
@@ -285,7 +286,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function date(string $name = null, $label = null, string $default = null): FormService
+    public function date(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('date')->name($name)->label($label)->value($default);
     }
@@ -298,7 +299,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function time(string $name = null, $label = null, string $default = null): FormService
+    public function time(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('time')->name($name)->label($label)->value($default);
     }
@@ -311,7 +312,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function tel(string $name = null, $label = null, string $default = null): FormService
+    public function tel(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('tel')->name($name)->label($label)->value($default);
     }
@@ -324,7 +325,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function urlInput(string $name = null, $label = null, string $default = null): FormService
+    public function urlInput(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('url')->name($name)->label($label)->value($default);
     }
@@ -337,9 +338,9 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function range(string $name = null, $label = null, string $default = null): FormService
+    public function range(?string $name = null, $label = null, ?string $default = null): FormService
     {
-        return $this->render('input')->type('range')->name($name)->label($label)->value($default)->custom();
+        return $this->render('input')->type('range')->name($name)->label($label)->value($default);
     }
 
     /**
@@ -348,7 +349,7 @@ class FormService
      * @param string $value
      * @return FormService
      */
-    public function min($value)
+    public function min($value): FormService
     {
         return $this->_set('min', $value);
     }
@@ -359,7 +360,7 @@ class FormService
      * @param string $value
      * @return FormService
      */
-    public function max($value)
+    public function max($value): FormService
     {
         return $this->_set('max', $value);
     }
@@ -371,7 +372,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function hidden(string $name = null, string $default = null): FormService
+    public function hidden(?string $name = null, ?string $default = null): FormService
     {
         return $this->render('input')->type('hidden')->name($name)->value($default);
     }
@@ -385,9 +386,9 @@ class FormService
      * @param string|array $default
      * @return FormService
      */
-    public function select(string $name = null, string $label = null, $options = [], $default = null): FormService
+    public function select(?string $name = null, ?string $label = null, $options = [], $default = null): FormService
     {
-        return $this->render('select')->name($name)->label($label)->options($options)->value($default)->custom();
+        return $this->render('select')->name($name)->label($label)->options($options)->value($default);
     }
 
     /**
@@ -398,7 +399,7 @@ class FormService
      * @param string $idKey
      * @return FormService
      */
-    public function options($options = [], string $valueKey = null, string $idKey = null): FormService
+    public function options($options = [], ?string $valueKey = null, ?string $idKey = null): FormService
     {
         return $this->_set('optionValueKey', $valueKey)->_set('optionIdKey', $idKey)->_set('options', $options);
     }
@@ -423,7 +424,7 @@ class FormService
      * @param bool $checked
      * @return FormService
      */
-    public function checkbox(string $name = null, string $label = null, string $value = 'true', bool $checked = null): FormService
+    public function checkbox(?string $name = null, ?string $label = null, string $value = 'true', ?bool $checked = null): FormService
     {
         return $this->_radioOrCheckbox('checkbox', $name, $label, $value, $checked);
     }
@@ -437,24 +438,24 @@ class FormService
      * @param bool $checked
      * @return FormService
      */
-    public function radio(string $name = null, string $label = null, string $value = null, bool $checked = null): FormService
+    public function radio(?string $name = null, ?string $label = null, ?string $value = null, ?bool $checked = null): FormService
     {
         return $this->_radioOrCheckbox('radio', $name, $label, $value, $checked);
     }
 
-	/**
-	 * Create a switch input
-	 *
-	 * @param string $name
-	 * @param string $value
-	 * @param string $label
-	 * @param bool   $checked
-	 * @return FormService
-	 */
-	public function switch(string $name = null, string $label = null, string $value = null, bool $checked = null): FormService
-	{
-		return $this->_radioOrCheckbox('checkbox', $name, $label, $value, $checked)->type('switch');
-	}
+    /**
+     * Create a switch input (always rendered as a Bootstrap custom control)
+     *
+     * @param string $name
+     * @param string $label
+     * @param string $value
+     * @param bool $checked
+     * @return FormService
+     */
+    public function switch(?string $name = null, ?string $label = null, string $value = 'true', ?bool $checked = null): FormService
+    {
+        return $this->_radioOrCheckbox('checkbox', $name, $label, $value, $checked)->type('switch')->custom();
+    }
 
     /**
      * Set inline input style
@@ -474,7 +475,7 @@ class FormService
      * @param string $default
      * @return FormService
      */
-    public function textarea(string $name = null, $label = null, string $default = null): FormService
+    public function textarea(?string $name = null, $label = null, ?string $default = null): FormService
     {
         return $this->_set('render', 'textarea')->name($name)->label($label)->value($default);
     }
@@ -498,7 +499,7 @@ class FormService
      * @param null $size
      * @return FormService
      */
-    public function button(string $value = null, $color = 'primary', $size = null): FormService
+    public function button(?string $value = null, $color = 'primary', $size = null): FormService
     {
         return $this->type('button')->_set('render', 'button')->value($value)->color($color)->size($size);
     }
@@ -613,21 +614,22 @@ class FormService
      * @param string $size
      * @return FormService
      */
-    public function size(string $size = null): FormService
+    public function size(?string $size = null): FormService
     {
         return $this->_set('size', $size);
     }
 
-	/**
-	 * Set the field as bootstrap custom
-	 *
-	 * @param bool $custom
-	 * @return FormService
-	 */
-	public function custom(bool $custom = true): FormService
-	{
-		return $this->_set('custom', $custom);
-	}
+    /**
+     * Render the field as a Bootstrap custom control (custom-select,
+     * custom-checkbox, custom-radio, custom-file, custom-range)
+     *
+     * @param bool $custom
+     * @return FormService
+     */
+    public function custom(bool $custom = true): FormService
+    {
+        return $this->_set('custom', $custom);
+    }
 
     /**
      * Set the size as lg
@@ -655,7 +657,7 @@ class FormService
      * @param string $color
      * @return FormService
      */
-    public function color(string $color = null): FormService
+    public function color(?string $color = null): FormService
     {
         return $this->_set('color', $color);
     }
@@ -850,55 +852,62 @@ class FormService
     }
 
     /**
-     * @param string $value
+     * Add an input-group addon after the input. The content is not escaped,
+     * so it can hold icon markup.
+     *
+     * @param string $html
      * @return FormService
      */
-    public function append($value)
+    public function append(string $html): FormService
     {
-        return $this->_set('append', $value);
+        return $this->_set('append', $html);
     }
 
     /**
-     * @param string $value
+     * Add an input-group addon before the input. The content is not escaped,
+     * so it can hold icon markup.
+     *
+     * @param string $html
      * @return FormService
      */
-    public function prepend($value)
+    public function prepend(string $html): FormService
     {
-        return $this->_set('prepend', $value);
+        return $this->_set('prepend', $html);
     }
 
     /**
-     * Get a value from formData
+     * Get a field value from the data passed to fill()
      *
      * @param string $field
-     * @return string
+     * @return mixed
      */
-    public function getValue(string $field): string
+    public function getValue(string $field): mixed
     {
-        return $this->_builder->attrs['formData'][$field] ?? '';
+        return $this->_builder->attr('formData')[$field] ?? '';
     }
 
     /**
-     * Add css class to input
+     * Add CSS classes to the field (or button) element
      *
      * @param array $classes
      * @return FormService
      */
-    public function addClasses(array $classes)
+    public function addClasses(array $classes): FormService
     {
         return $this->_set('extraClasses', $classes);
     }
 
     /**
-     * Add empty option to select inputs
+     * Prepend an empty option to a select. Without a label it reads
+     * "- Select {field label} -", so call it after the label is set.
      *
      * @param string|null $label
      * @return FormService
      */
-    public function withNull(string $label = null)
+    public function withNull(?string $label = null): FormService
     {
-        if (!$label) {
-            $label = '- Select ' . $this->_builder->attrs['label'] . ' -';
+        if ($label === null || $label === '') {
+            $label = '- Select ' . $this->_builder->attr('label') . ' -';
         }
 
         return $this->_set('nullValue', $label);
@@ -919,13 +928,14 @@ class FormService
         if (is_bool($checked)) {
             $this->checked($checked);
         }
-        return $this->_set('render', $render)->name($name)->label($label)->value($value)->custom();
+        return $this->_set('render', $render)->name($name)->label($label)->value($value);
     }
 
     /**
-     * Set the size
+     * Set a builder attribute
      *
-     * @param string $size
+     * @param string $key
+     * @param mixed $value
      * @return FormService
      */
     private function _set(string $key, $value): FormService
