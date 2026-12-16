@@ -1,9 +1,8 @@
-# Bootstrap 4 forms for Laravel 5/6/7/8
+# Bootstrap 4 forms for Laravel
 
-[![Latest Version on Packagist][ico-version]][link-packagist]
-[![Total Downloads][ico-downloads]][link-downloads]
+This is a package for creating Bootstrap 4 styled form elements in Laravel 12 and 13 on PHP 8.2 or newer.
 
-This is a package for creating Bootstrap 4 styled form elements in Laravel 5/6.
+It is a maintained fork of [netojose/laravel-bootstrap-4-forms](https://github.com/netojose/laravel-bootstrap-4-forms), which stopped at 3.0.5 and does not run cleanly on PHP 8.4. On top of upstream it adds [input addons](#input-addons), [extra classes](#extra-classes), [an empty select option](#empty-select-option), [`getValue()`](#reading-filled-values) and opt-in [Bootstrap custom controls](#bootstrap-custom-controls). The PHP namespace is still `NetoJose\Bootstrap4Forms`, so code written for upstream keeps working.
 
 ## Features
 
@@ -14,7 +13,7 @@ This is a package for creating Bootstrap 4 styled form elements in Laravel 5/6.
 -   Form fill (using Model instance, array or after form submission when a validation error occurs)
 -   Internationalization
 -   Add parameters using php chaining approach
--   Zero dependences (no Laravel Collective dependency)
+-   No Laravel Collective dependency
 
 ## Introduction
 
@@ -43,35 +42,24 @@ Form::text('username', 'Username')
 
 ## Installation
 
-#### Require the package using Composer.
+The fork is not on Packagist. Add the repository to your `composer.json`:
+
+```json
+"repositories": [
+    {
+        "type": "vcs",
+        "url": "https://github.com/netscorx/laravel-bootstrap-4-forms"
+    }
+]
+```
+
+Then require it:
 
 ```bash
-composer require netojose/laravel-bootstrap-4-forms
+composer require netscorx/laravel-bootstrap-4-forms
 ```
 
-### Laravel 5.5 or above
-
-If you is using Laravel 5.5, the auto discovery feature will make everything for you and your job is done, you can start using now. Else, follow the steps below to install.
-
-### Laravel 5.4
-
-#### Add the service provider to your config/app.php file
-
-```php
-'providers' => [
-    //...
-	NetoJose\Bootstrap4Forms\Bootstrap4FormsServiceProvider::class,
-],
-```
-
-#### Add the BootForm facade to the aliases array in config/app.php:
-
-```php
-'aliases' => [
-    //...
-    'Form' => NetoJose\Bootstrap4Forms\Bootstrap4FormsFacade::class,
-],
-```
+Package discovery registers the service provider and the `Form` facade.
 
 ## Usage
 
@@ -180,9 +168,24 @@ $cities = \App\City::all();
 $cities = \App\City::all();
 {!!Form::select('city', 'Choose your city')->options($cities, 'city_name', 'id_object_field')!!}
 
-// When you are using collections, you can use prepend method (https://laravel.com/docs/5.8/collections#method-prepend) to add an first empty value, like "Choose your city"
+// When you are using collections, you can use prepend method (https://laravel.com/docs/collections#method-prepend) to add an first empty value, like "Choose your city"
 $cities = \App\City::all();
 {!!Form::select('city', 'Choose your city')->options($cities->prepend('Choose your city', ''))!!}
+
+// An option can be an array with a label and a space-separated config of "hidden" and/or "disabled"
+{!!Form::select('city', 'Choose your city', ['' => ['label' => 'Choose your city', 'config' => 'hidden disabled'], 1 => 'Gotham City'])!!}
+```
+
+##### Empty select option
+
+| Param   | Type   | Default                     | Description         |
+| ------- | ------ | --------------------------- | ------------------- |
+| \$label | string | '- Select {field label} -' | Empty option label |
+
+```php
+// Example
+{!!Form::select('city', 'City', $cities)->withNull()!!}           // "- Select City -"
+{!!Form::select('city', 'City', $cities)->withNull('Any city')!!}
 ```
 
 ##### Checkbox
@@ -191,13 +194,31 @@ $cities = \App\City::all();
 | --------- | ------- | ------- | ------------- |
 | \$name    | string  | null    | Input name    |
 | \$label   | string  | null    | Input label   |
-| \$value   | string  | null    | Input value   |
+| \$value   | string  | 'true'  | Input value   |
 | \$checked | boolean | null    | Default value |
 
 ```php
 // Example
 {!!Form::checkbox('orange', 'Orange')!!}
 ```
+
+With the default value `'true'`, a filled value of `true`, `1`, `'1'` or `'on'` checks the box, and `false`, `0`, `'0'` or an empty value leaves it unchecked. That matches boolean model casts and unchecked boxes missing from a submitted form.
+
+##### Switch
+
+| Param     | Type    | Default | Description   |
+| --------- | ------- | ------- | ------------- |
+| \$name    | string  | null    | Input name    |
+| \$label   | string  | null    | Input label   |
+| \$value   | string  | 'true'  | Input value   |
+| \$checked | boolean | null    | Default value |
+
+```php
+// Example
+{!!Form::switch('active', 'Active')!!}
+```
+
+A switch is always rendered as a Bootstrap custom control.
 
 ##### Radio
 
@@ -346,6 +367,56 @@ $cities = \App\City::all();
 ### Chainable methods
 
 > This package uses [chaining](https://en.wikipedia.org/wiki/Method_chaining) feature, allowing easly pass more parameters.
+
+### Input addons
+
+Wraps the input in a Bootstrap `input-group`. The content is not escaped, so it can hold icon markup; never pass user input.
+
+| Param  | Type   | Default | Description    |
+| ------ | ------ | ------- | -------------- |
+| \$html | string |         | Addon content  |
+
+```php
+// Examples
+{!!Form::text('amount', 'Amount')->prepend('£')!!}
+{!!Form::text('weight', 'Weight')->append('kg')!!}
+```
+
+### Extra classes
+
+Adds classes to the input, select, textarea, checkbox, radio or button element itself (use `wrapperAttrs` for the wrapper).
+
+| Param     | Type  | Default | Description  |
+| --------- | ----- | ------- | ------------ |
+| \$classes | array |         | CSS classes  |
+
+```php
+// Examples
+{!!Form::text('starts_at', 'Starts at')->addClasses(['datepicker'])!!}
+{!!Form::submit('Save')->addClasses(['mt-2'])!!}
+```
+
+### Bootstrap custom controls
+
+Controls use the plain Bootstrap classes by default. Call `custom()` to render [Bootstrap 4 custom forms](https://getbootstrap.com/docs/4.6/components/forms/#custom-forms) markup for selects, checkboxes, radios, files and ranges.
+
+```php
+// Examples
+{!!Form::select('city', 'City', $cities)->custom()->sm()!!}  // custom-select custom-select-sm
+{!!Form::checkbox('terms', 'I agree')->custom()->inline()!!}
+{!!Form::file('photo', 'Photo')->custom()->placeholder('Pick a JPEG')!!}  // placeholder fills the custom-file-label, "Choose file" by default
+```
+
+Bootstrap does not update the custom file label with the chosen filename; use a small script such as [bs-custom-file-input](https://github.com/Johann-S/bs-custom-file-input) for that.
+
+### Reading filled values
+
+`getValue()` returns a field from the data passed to `fill()`, or `''` when it is missing.
+
+```php
+{!!Form::open()->fill($user)!!}
+@if (Form::getValue('role') === 'admin') ... @endif
+```
 
 ### Filling a form
 
@@ -866,19 +937,6 @@ Set max attribute for input
 {!!Form::render('text')->name('age')->label('Your age')!!}
 ```
 
-### Disable is-valid CSS Class
-
-| Param            | Type    | Default | Description                |
-| ---------------- | ------- | ------- | -------------------------- |
-| \$disableIsValid | boolean | true    | Disable is-valid CSS class |
-
-```php
-// Examples
-
-// Disable Bootstrap's is-valid CSS class
-{!!Form::text('name', 'Name')->disableIsValid()!!}
-```
-
 ### Chaining properties
 
 You can use chaining feature to use a lot of settings for each component
@@ -886,7 +944,7 @@ You can use chaining feature to use a lot of settings for each component
 ```php
 // Examples
 
-{!!Form::open()->locale('forms.user')->put()->multipart()->route('user.add')->data($user)!!}
+{!!Form::open()->locale('forms.user')->put()->multipart()->route('user.add')->fill($user)!!}
 
 {!!Form::text('name', 'Name')->placeholder('Type your name')->lg()!!}
 
@@ -896,8 +954,3 @@ You can use chaining feature to use a lot of settings for each component
 
 {!!Form::close()!!}
 ```
-
-[ico-version]: https://img.shields.io/packagist/v/netojose/laravel-bootstrap-4-forms.svg?style=flat-square
-[ico-downloads]: https://img.shields.io/packagist/dt/netojose/laravel-bootstrap-4-forms.svg?style=flat-square
-[link-packagist]: https://packagist.org/packages/netojose/laravel-bootstrap-4-forms
-[link-downloads]: https://packagist.org/packages/netojose/laravel-bootstrap-4-forms
