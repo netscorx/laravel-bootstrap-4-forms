@@ -164,15 +164,16 @@ $cities = collect([1 => 'Gotham City', 2 => 'Springfield'])
 $cities = \App\City::all();
 {!!Form::select('city', 'Choose your city')->options($cities)!!}
 
-// Your model should have id and name attributes. If these keys are different, you can pass second and/or third parameters (you can use the second parameter to access some model acessor, also)
+// Your model should have id and name attributes. If the keys differ, pass them as the second and third parameters (the second can also name a model accessor)
 $cities = \App\City::all();
 {!!Form::select('city', 'Choose your city')->options($cities, 'city_name', 'id_object_field')!!}
 
-// When you are using collections, you can use prepend method (https://laravel.com/docs/collections#method-prepend) to add an first empty value, like "Choose your city"
+// With collections, use prepend (https://laravel.com/docs/collections#method-prepend) to add an empty first option such as "Choose your city", or see withNull() below
 $cities = \App\City::all();
 {!!Form::select('city', 'Choose your city')->options($cities->prepend('Choose your city', ''))!!}
 
 // An option can be an array with a label and a space-separated config of "hidden" and/or "disabled"
+// Option labels are escaped; pass an Illuminate\Support\HtmlString to output raw HTML
 {!!Form::select('city', 'Choose your city', ['' => ['label' => 'Choose your city', 'config' => 'hidden disabled'], 1 => 'Gotham City'])!!}
 ```
 
@@ -366,7 +367,7 @@ A switch is always rendered as a Bootstrap custom control.
 
 ### Chainable methods
 
-> This package uses [chaining](https://en.wikipedia.org/wiki/Method_chaining) feature, allowing easly pass more parameters.
+> This package uses [method chaining](https://en.wikipedia.org/wiki/Method_chaining), so every option is set by calling another method.
 
 ### Input addons
 
@@ -816,7 +817,7 @@ complete list is in the spec mentioned above.
 // Examples
 {!!Form::button("Button label")->warning()!!}
 {!!Form::button("Button label")->outline()!!}
-{!!Form::button("Button label")->success()!!
+{!!Form::button("Button label")->success()!!}
 {!!Form::button("Button label")->danger()!!}
 {!!Form::button("Button label")->secondary()!!}
 {!!Form::button("Button label")->info()!!}
@@ -939,7 +940,7 @@ Set max attribute for input
 
 ### Chaining properties
 
-You can use chaining feature to use a lot of settings for each component
+Chain as many settings as a field needs
 
 ```php
 // Examples

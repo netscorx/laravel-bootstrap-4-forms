@@ -407,7 +407,7 @@ class FormService
     /**
      * Set a multiple select attribute
      *
-     * @param bool $multiple
+     * @param bool $status
      * @return FormService
      */
     public function multiple(bool $status = true): FormService
@@ -419,8 +419,8 @@ class FormService
      * Create a checkbox input
      *
      * @param string $name
-     * @param string $value
      * @param string $label
+     * @param string $value
      * @param bool $checked
      * @return FormService
      */
@@ -433,8 +433,8 @@ class FormService
      * Create a radio input
      *
      * @param string $name
-     * @param string $value
      * @param string $label
+     * @param string $value
      * @param bool $checked
      * @return FormService
      */
@@ -496,7 +496,7 @@ class FormService
      *
      * @param string $value
      * @param string $color
-     * @param null $size
+     * @param string|null $size
      * @return FormService
      */
     public function button(?string $value = null, $color = 'primary', $size = null): FormService
@@ -509,7 +509,7 @@ class FormService
      *
      * @param string $value
      * @param string $color
-     * @param null $size
+     * @param string|null $size
      * @return FormService
      */
     public function submit(string $value, $color = 'primary', $size = null): FormService
@@ -522,7 +522,7 @@ class FormService
      *
      * @param string $value
      * @param string $color
-     * @param null $size
+     * @param string|null $size
      * @return FormService
      */
     public function reset(string $value, $color = 'primary', $size = null): FormService
@@ -531,10 +531,12 @@ class FormService
     }
 
     /**
-     * Create a anchor
+     * Create an anchor styled as a button
      *
      * @param string $value
-     * @param string $url
+     * @param string|null $url
+     * @param string $color
+     * @param string|null $size
      * @return FormService
      */
     public function anchor(string $value, $url = null, $color = 'primary', $size = null): FormService
