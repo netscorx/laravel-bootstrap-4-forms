@@ -2,6 +2,7 @@
 
 namespace NetoJose\Bootstrap4Forms;
 
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\ViewErrorBag;
 
 class FormBuilder
@@ -44,7 +45,7 @@ class FormBuilder
 
         $options = [];
         foreach ($value as $key => $item) {
-            if (is_object($item)) {
+            if (is_object($item) && !$item instanceof Htmlable) {
                 $options[$item->{$idKey}] = $item->{$valueKey};
                 continue;
             }
@@ -125,12 +126,13 @@ class FormBuilder
 
         extract($this->get('errorsHeader', 'id'));
         $attrs = $this->buildHtmlAttrs(['class' => 'alert alert-danger', 'role' => 'alert', 'id' => $id]);
-        $output = '<div ' . $attrs . '><ul class="list-unstyled">';
+        $output = '<div ' . $attrs . '>';
         if ($errorsHeader) {
             $output .= '<h4 class="alert-heading">' . $this->getText($errorsHeader) . '</h4>';
         }
+        $output .= '<ul class="list-unstyled">';
         foreach ($errors as $error) {
-            $output .= '<li>' . $error . '</li>';
+            $output .= '<li>' . e($error) . '</li>';
         }
         return $output . '</ul></div>';
     }
@@ -177,7 +179,7 @@ class FormBuilder
                 'disabled' => in_array('disabled', $config, true),
                 'selected' => in_array((string) $value, $arrValues),
             ], false);
-            $optionsList .= '<option ' . $attrs . '>' . $label . '</option>';
+            $optionsList .= '<option ' . $attrs . '>' . e($label) . '</option>';
         }
 
         $attributes = $this->getInputAttributes();
@@ -447,7 +449,7 @@ class FormBuilder
         if (!$error) {
             return '';
         }
-        return '<div class="invalid-feedback">' . $this->errors()->first($name) . '</div>';
+        return '<div class="invalid-feedback">' . e($error) . '</div>';
     }
 
     private function getId(): string
